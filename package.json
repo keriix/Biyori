@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "update-from-remote": "node scripts/update-from-remote.mjs",
     "dev": "bun run --bun --cwd apps/biyori dev",
     "dev:fast": "bun run --bun --cwd apps/biyori dev --skip-scan",
     "build": "bun run --bun --cwd apps/biyori build",

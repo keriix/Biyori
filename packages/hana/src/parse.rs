@@ -89,11 +89,24 @@ fn episode_range(elements: &[Element]) -> (Option<i32>, Option<i32>) {
 // Taiga's isValidEpisodeType keywords
 const EXTRA_TYPES: &[&str] = &["op", "opening", "ncop", "ed", "ending", "nced", "preview", "pv"];
 
+// Modified in keriix/Biyori: a numbered story title can overlap an ambiguous type.
 fn is_extra(elements: &[Element]) -> bool {
 	elements
 		.iter()
 		.filter(|element| element.kind == ElementKind::Type)
-		.any(|element| EXTRA_TYPES.iter().any(|keyword| element.value.eq_ignore_ascii_case(keyword)))
+		.any(|element| {
+			if element.value.eq_ignore_ascii_case("ending")
+				&& elements.iter().any(|e| e.kind == ElementKind::Episode && e.position < element.position)
+				&& elements.iter().any(|e| {
+					e.kind == ElementKind::EpisodeTitle
+						&& e.position < element.position
+						&& e.value.to_ascii_lowercase().split_whitespace().rev().take(2).eq(["ending", "happy"])
+				})
+			{
+				return false;
+			}
+			EXTRA_TYPES.iter().any(|keyword| element.value.eq_ignore_ascii_case(keyword))
+		})
 }
 
 pub fn elements_to_parsed(elements: &[Element]) -> Option<Parsed> {
@@ -278,8 +291,18 @@ mod tests {
 	}
 
 	#[test]
+	fn numbered_happy_ending_is_an_episode() {
+		let input = "Even Though I'm a Super Timid Noble Girl, I Accepted the Bet From My Cunning Fiancé (2026) - S01E12 - 012 - A Non-Otome Game Happy Ending [HDTV-1080p][10bit][x265][AAC 2.0][JA]-ASW.mkv";
+		let parsed = parse_filename(input).expect("parse");
+		assert_eq!(parsed.episode, Some(12));
+		assert!(!parsed.extra);
+	}
+
+	#[test]
 	fn flags_opening_ending_preview_as_extra() {
 		for input in [
+			"Show - S01E12 - Creditless Ending.mkv",
+			"Show - S01E12 - Happy Ending [NCED].mkv",
 			"[Group] Bocchi the Rock! - NCED 01 (1080p).mkv",
 			"[Group] Bocchi the Rock! - NCOP (1080p).mkv",
 			"[Group] Bocchi the Rock! - PV 02 (1080p).mkv",

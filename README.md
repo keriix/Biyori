@@ -1,3 +1,18 @@
+> **Unofficial keriix fork of [Venipa/Biyori](https://github.com/Venipa/Biyori).**
+> Builds from this fork check [keriix/Biyori releases](https://github.com/keriix/Biyori/releases) only.
+> The original project documentation below describes the upstream distribution.
+
+## Fork maintenance
+
+This fork changes Hana to keep numbered episodes whose titles end in “Happy Ending” and changes the Windows update feed. It adds a manual command to the root package scripts. GitHub Actions are disabled.
+
+From a clean master checkout, run `node scripts/update-from-remote.mjs` (or `bun run update-from-remote`) only when you want to merge upstream master. If there are conflicts, resolve and commit them or use `git merge --abort`. Run `cargo test --locked --workspace --manifest-path packages/hana/Cargo.toml`, check the update URLs and review changes before `git push origin master`.
+
+Source sync and app releases are separate. For Windows, use your own client IDs, set a higher app version in `apps/biyori/package.json`, build locally with `bun run --cwd apps/biyori build:win`, then manually attach the installer, blockmap and latest.yml to the matching version tag in this fork's releases. Install the first fork build manually. Existing official installations keep their original update feed.
+
+---
+
+
 <p align="center">
   <a href="https://biyori.moe"><img src=".github/readme/banner.webp" alt="Biyori. Watch it. Biyori logs it." width="100%" /></a>
 </p>

@@ -468,7 +468,9 @@ mod tests {
 
 	#[test]
 	fn scan_skips_opening_and_ending_files() {
+		// Modified in keriix/Biyori: check both genuine extras and a numbered story.
 		let folder = temp_root("extras");
+		write_video(&folder, "Show - S01E12 - 012 - A Non-Otome Game Happy Ending.mkv", 32);
 		write_video(&folder, "Show - 03.mkv", 32);
 		write_video(&folder, "Show - NCED 01.mkv", 32);
 		write_video(&folder, "Show - NCOP 02.mkv", 32);
@@ -487,9 +489,10 @@ mod tests {
 			},
 			|_| {},
 		);
-		assert_eq!(result.files, 3);
-		assert_eq!(result.hits.len(), 1);
-		assert_eq!(result.hits[0].episode, 3);
+		assert_eq!(result.files, 4);
+		let mut episodes: Vec<_> = result.hits.iter().map(|hit| hit.episode).collect();
+		episodes.sort_unstable();
+		assert_eq!(episodes, [3, 12]);
 		let _ = fs::remove_dir_all(folder);
 	}
 

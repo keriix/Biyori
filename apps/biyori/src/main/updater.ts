@@ -10,7 +10,8 @@ import { requestQuitAndInstall } from "./handlers/quit-handler";
 import { trackedFetch } from "./http-stats";
 import { loadAppSettings, subscribeSettings } from "./settings";
 
-export const UPDATE_GITHUB_REPO = "Venipa/biyori";
+// Modified in keriix/Biyori. Both discovery and downloads use this fork only.
+export const UPDATE_GITHUB_REPO = "keriix/Biyori";
 
 export type ChangelogResult = { ok: true; items: ReleaseNoteEntry[] } | { ok: false; error: string };
 
@@ -67,16 +68,6 @@ function patch(partial: Partial<AppUpdateState>): void {
 	emit({ ...state, ...partial });
 }
 
-function githubRepo(): { owner: string; repo: string } {
-	const owner = import.meta.env.VITE_REPO_OWNER;
-	const repo = import.meta.env.VITE_REPO_NAME;
-	if (owner && repo) {
-		return { owner, repo };
-	}
-	const [fallbackOwner, fallbackRepo] = UPDATE_GITHUB_REPO.split("/");
-	return { owner: fallbackOwner ?? "Venipa", repo: fallbackRepo ?? "biyori" };
-}
-
 function bakedChannel(): UpdateChannel {
 	return parseUpdateChannel(import.meta.env.VITE_APP_UPDATE_CHANNEL ?? getVersionChannel(app.getVersion()));
 }
@@ -92,8 +83,7 @@ async function resolveUserChannel(): Promise<UpdateChannel> {
 // Channel selection happens on our side; electron-updater only reads the picked release's latest*.yml
 // (electron-builder's github publisher writes latest*.yml for every release, prerelease or not).
 function applyUpdaterFeed(tag: string): void {
-	const { owner, repo } = githubRepo();
-	autoUpdater.setFeedURL({ provider: "generic", url: `https://github.com/${owner}/${repo}/releases/download/${tag}` });
+	autoUpdater.setFeedURL({ provider: "generic", url: `https://github.com/${UPDATE_GITHUB_REPO}/releases/download/${tag}` });
 	autoUpdater.autoDownload = false;
 	autoUpdater.allowDowngrade = false;
 	// a downloaded update installs on the next real quit unless the user restarts now
@@ -101,8 +91,7 @@ function applyUpdaterFeed(tag: string): void {
 }
 
 async function fetchReleases(): Promise<unknown> {
-	const { owner, repo } = githubRepo();
-	const response = await trackedFetch(`https://api.github.com/repos/${owner}/${repo}/releases?per_page=30`, {
+	const response = await trackedFetch(`https://api.github.com/repos/${UPDATE_GITHUB_REPO}/releases?per_page=30`, {
 		headers: {
 			Accept: "application/vnd.github+json",
 			"User-Agent": "biyori",

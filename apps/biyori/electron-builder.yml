@@ -97,5 +97,6 @@ protocols:
     - biyori
 publish:
   provider: github
-  owner: Venipa
-  repo: biyori
+  # Modified for the keriix fork release feed.
+  owner: keriix
+  repo: Biyori
