@@ -590,6 +590,51 @@ fn resolve_on_pool<'a>(parsed: &Parsed, pool: &[&'a Candidate], store: &'a Store
 	Some(redirected)
 }
 
+// keriix: Sonarr can include both a season number and an absolute episode.
+// A renamed sequel need not share a title or have an AniList prequel edge.
+fn numbered_sequel(parsed: &Parsed, path: &str, store: &Store, scoped: &[&Candidate]) -> Option<(i64, i32)> {
+	use std::sync::OnceLock;
+	static NUMBER: OnceLock<regex::Regex> = OnceLock::new();
+	let season = parsed.season.filter(|&s| s > 1)?;
+	let episode = parsed.episode.filter(|&e| e > 0)?;
+	if parsed.extra || parsed.episode_low != parsed.episode_high {
+		return None;
+	}
+	let file = path.rsplit(['/', '\\']).next()?;
+	let re = NUMBER.get_or_init(|| {
+		regex::Regex::new(r"(?i-u)\bS([0-9]+)E([0-9]+)[ ._-]+([0-9]+)(?:[ ]+-[ ]+|[ ]*\[|\.[a-z0-9]+$)").unwrap()
+	});
+	let caps = re.captures(file)?;
+	if caps[1].parse::<i32>().ok()? != season || caps[2].parse::<i32>().ok()? != episode {
+		return None;
+	}
+	let absolute = caps[3].parse::<i32>().ok()?;
+	let sources = store.index.exact(&parsed.title, &store.candidates);
+	let [source] = sources.as_slice() else { return None };
+	if source.episodes <= 0 || absolute <= source.episodes || absolute <= episode {
+		return None;
+	}
+	let mut destination = None;
+	for rule in &store.relations {
+		if rule.from_id != source.id || absolute < rule.from_start || rule.from_end.is_some_and(|end| absolute > end) {
+			continue;
+		}
+		if rule.to_id == source.id || absolute.checked_sub(rule.from_start)?.checked_add(rule.to_start)? != episode {
+			return None;
+		}
+		let target = &store.candidates[*store.by_id.get(&rule.to_id)?];
+		if target.episodes > 0 && episode > target.episodes
+			|| listed_season(target).is_some_and(|s| s > 1 && s != season)
+			|| destination.is_some_and(|id| id != target.id)
+			|| !scoped.is_empty() && !scoped.iter().any(|c| c.id == source.id || c.id == target.id)
+		{
+			return None;
+		}
+		destination = Some(target.id);
+	}
+	destination.map(|id| (id, episode))
+}
+
 pub(crate) fn match_in_store(parsed: &Parsed, store: &Store, path: Option<&str>) -> Option<(i64, i32)> {
 	let candidates = &store.candidates;
 	let all_refs: Vec<&Candidate> = candidates.iter().collect();
@@ -598,6 +643,11 @@ pub(crate) fn match_in_store(parsed: &Parsed, store: &Store, path: Option<&str>)
 	} else {
 		(all_refs.clone(), false)
 	};
+	if let Some(file) = path {
+		if let Some(hit) = numbered_sequel(parsed, file, store, if folder_scoped { &folder_pool } else { &[] }) {
+			return Some(hit);
+		}
+	}
 	let mut pool = folder_pool.clone();
 	if parsed.season.unwrap_or(0) > 1 {
 		let family = relation_hop_candidates(parsed, &all_refs);
@@ -655,6 +705,34 @@ mod tests {
 			folder: Some(folder.to_string()),
 			series_season: None,
 		}
+	}
+
+	#[test]
+	fn dual_numbers_route_renamed_sequels_without_prequel_metadata() {
+		let mut base = candidate(10, "TRIGUN STAMPEDE", "");
+		let mut sequel = candidate(20, "TRIGUN STARGAZE", "");
+		base.series_season = Some(1);
+		sequel.series_season = Some(1);
+		let rules = [RelationRule { from_id: 10, from_start: 13, from_end: Some(24), to_id: 20, to_start: 1 }];
+		let candidates = [base, sequel];
+		for n in 1..=12 {
+			let file = format!("TRIGUN STAMPEDE (2023) - S02E{n:02} - {:03} - Story [1080p].mkv", n+12);
+			let parsed = parse_file_path(&file).unwrap();
+			assert_eq!(match_candidates(&parsed, &candidates, Some(&file), &rules), Some((20, n)));
+		}
+		let other = [candidate(10, "Sky", ""), candidate(20, "Moon", ""), candidate(30, "Sun", "")];
+		let store = Store::new(other.to_vec(), rules.to_vec());
+		let parse = |file: &str| numbered_sequel(&parse_file_path(file).unwrap(), file, &store, &[]);
+		assert_eq!(parse("Sky - S02E03 - 015 - Story.mkv"), Some((20, 3)));
+		for file in ["Sky - S02E03 - 014 - Story.mkv", "Sky - S01E03 - 015 - Story.mkv", "Sky - S02E03 - Story.mkv"] {
+			assert_eq!(parse(file), None);
+		}
+		let file = "Sky - S02E03 - 015 - Story.mkv";
+		let parsed = parse_file_path(file).unwrap();
+		assert_eq!(numbered_sequel(&parsed, file, &store, &[&other[2]]), None);
+		let mut conflict = rules.to_vec();
+		conflict.push(RelationRule { from_id: 10, from_start: 13, from_end: Some(24), to_id: 30, to_start: 1 });
+		assert_eq!(numbered_sequel(&parsed, file, &Store::new(other.to_vec(), conflict), &[]), None);
 	}
 
 	#[test]

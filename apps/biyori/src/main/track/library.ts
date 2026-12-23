@@ -117,6 +117,14 @@ function folderReachable(folder: string, roots: string[], reachable: Set<string>
 	return (under.length === 0 || under.some((root) => reachable.has(root))) && existsSync(folder);
 }
 
+// keriix: a known season (or Specials) must not hide sibling seasons during refresh.
+// Never widen a scan to the library root or beyond it.
+function seasonScanRoot(folder: string, roots: string[]): string {
+	const parent = dirname(folder);
+	const nested = roots.some((root) => pathUnderRoot(parent, root)) && !isLibraryRoot(parent, roots);
+	return nested && /^(?:season[ ._-]*\d+|s\d+|specials)$/i.test(basename(folder)) ? parent : folder;
+}
+
 function knownAnimeFolders(database: DatabaseClient): string[] {
 	const library = libraryRoots();
 	const reachable = reachableRoots(library);
@@ -138,7 +146,7 @@ function knownAnimeFolders(database: DatabaseClient): string[] {
 		if (!folderReachable(row.folder, library, reachable)) {
 			continue;
 		}
-		folders.push(row.folder);
+		folders.push(seasonScanRoot(row.folder, library));
 	}
 	return collapseRoots(folders);
 }
@@ -854,7 +862,7 @@ function dueEpisodeFolders(database: DatabaseClient, now: number): string[] {
 		if (!isMissingAiredEpisode({ ...row, indexedEpisodes: onDisk.get(row.animeId) ?? [] }, now)) {
 			continue;
 		}
-		folders.push(row.folder);
+		folders.push(seasonScanRoot(row.folder, roots));
 	}
 	return collapseRoots(folders);
 }

@@ -1,6 +1,6 @@
 {
 	"name": "biyori",
-	"version": "0.19.3",
+	"version": "0.19.4",
 	"description": "Biyori Anime Tracker (unofficial keriix build)",
 	"main": "./out/main/index.js",
 	"author": "Venipa",
