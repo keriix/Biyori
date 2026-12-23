@@ -21,7 +21,7 @@ import { trpc } from "@/mainview/trpc";
 import { ANIME_LIST_SEARCH_TAB, animeListTabSchema, listStatusSchema } from "@/shared/list";
 
 const listItems = [
-	{ to: "/app/library", labelKey: "nav.storage", icon: HardDriveIcon },
+	{ to: "/app/library", labelKey: "nav.library", icon: HardDriveIcon },
 	{ to: "/app/history", labelKey: "nav.history", icon: HistoryIcon },
 	{ to: "/app/statistics", labelKey: "nav.statistics", icon: BarChart3Icon },
 ] as const;

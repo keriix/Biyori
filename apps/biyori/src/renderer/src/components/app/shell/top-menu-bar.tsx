@@ -83,7 +83,7 @@ function useAppMenuModel(): MenuModel {
 		{
 			label: t("shell.file"),
 			items: [
-				{ type: "item", id: "file.library", label: t("nav.storage"), enabled: true, run: () => void navigate({ to: "/app/library" }) },
+				{ type: "item", id: "file.library", label: t("nav.library"), enabled: true, run: () => void navigate({ to: "/app/library" }) },
 				{
 					type: "submenu",
 					label: t("shell.libraryFolders"),

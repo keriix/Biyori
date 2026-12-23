@@ -127,3 +127,6 @@ Signing in to AniList or MyAnimeList needs your own client ids, see the [build g
 ## License
 
 [Apache-2.0](LICENSE)
+
+## Local Library
+The Library page browses local video folders. Manage folders opens the original storage tools. AniList tracking uses the bundled TVDB episode ranges from [AniBridge](https://github.com/anibridge/anibridge-mappings/releases) (2026-12-23, schema 3.0.3, MIT). The app does not contact Sonarr or download mappings. To refresh this snapshot manually, run `node scripts/import-anibridge.mjs path/to/mappings.min.json` before building. Use a [tvdb-12345] folder suffix for an ambiguous series. Manual folder rules take priority.

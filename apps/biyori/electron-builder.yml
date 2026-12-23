@@ -23,6 +23,8 @@ files:
   - '!**/better-sqlite3/binding.gyp'
   - '!**/better-sqlite3/prebuilds/!(${platform}-${arch}).node'
 extraResources:
+  - from: resources/bridge
+    to: bridge
   - from: drizzle
     to: drizzle
 asarUnpack:

@@ -6,6 +6,7 @@ import { observable } from "@trpc/server/observable";
 import { eq } from "drizzle-orm";
 import { parseStoredTitles, titleStrings } from "../../lib/anime-titles";
 import { libraryAllows } from "../../lib/folder-path";
+import { bridgePlayback } from "./folder-browser";
 import { applyFolderRules } from "../../lib/folder-rules";
 import type { AppSettings } from "../../lib/schemas/app-settings";
 import { joinTitleList, splitTitleList } from "../../lib/split-title-list";
@@ -436,7 +437,7 @@ async function runTick(): Promise<void> {
 					path: media.filePath ?? undefined,
 				});
 		const routed =
-			media.filePath && parsed.episode != null ? applyFolderRules(settings.folderRules, { path: media.filePath, season: parsed.season, episode: parsed.episode }) : null;
+			media.filePath && parsed.episode != null ? applyFolderRules(settings.folderRules, { path: media.filePath, season: parsed.season, episode: parsed.episode }) ?? (!parsed.extra ? bridgePlayback(media.filePath, candidates, settings) : null) : null;
 		if (routed) {
 			// an off-list rule target stays unmatched so playback never writes it to the list
 			match = matchById(routed.animeId, candidates) ?? null;

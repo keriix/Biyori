@@ -73,6 +73,7 @@ import {
 	subscribeLibraryIndex,
 	unignoreFolder,
 } from "../track/library";
+import { browse } from "../track/folder-browser";
 import { ensureHanaStore, loadCandidates, suggestTitles } from "../track/match";
 import { countQueued, subscribeHistoryFlush } from "../track/queue";
 import { skipCurrentSection, skipStatus } from "../track/skip";
@@ -753,6 +754,7 @@ export const appRouter = trpc.router({
 		}),
 	}),
 	library: trpc.router({
+		browse: trpc.procedure.query(async ({ctx}) => browse(loadAppSettings(),await loadCandidates(ctx.db),await ctx.db.select({path:episodeFile.path,animeId:episodeFile.animeId,episode:episodeFile.episode}).from(episodeFile))),
 		onIndex: trpc.procedure.subscription(() => {
 			return observable<null>((emit) => {
 				return subscribeLibraryIndex(() => {
