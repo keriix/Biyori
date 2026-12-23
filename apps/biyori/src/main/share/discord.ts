@@ -9,10 +9,8 @@ import type { NowPlayingSnapshot } from "../track/types";
 const CONNECT_RETRY_MS = 5_000;
 const MAX_RETRY_MS = 5 * 60_000;
 const COVER_PROXY_ORIGIN = "https://corx.venipa.workers.dev";
-const DISCORD_CLIENT_ID = import.meta.env.VITE_DISCORD_CLIENT_ID;
-if (!DISCORD_CLIENT_ID) {
-	throw new Error("VITE_DISCORD_CLIENT_ID is not set");
-}
+// keriix fork: allow saved sessions without developer IDs.
+const DISCORD_CLIENT_ID = import.meta.env.VITE_DISCORD_CLIENT_ID || process.env.BIYORI_DISCORD_CLIENT_ID?.trim() || "";
 
 function proxiedCoverImage(coverUrl: string): string | undefined {
 	if (!coverUrl) {

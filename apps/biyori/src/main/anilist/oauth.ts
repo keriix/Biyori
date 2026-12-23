@@ -5,10 +5,8 @@ import { buildAuthorizeUrl } from "./oauth-url";
 export { ANILIST_REDIRECT_URI, buildAuthorizeUrl, normalizeAnilistToken } from "./oauth-url";
 
 const DEFAULT_EXPIRES_IN_SECONDS = 365 * 24 * 60 * 60;
-const ANILIST_CLIENT_ID = import.meta.env.VITE_ANILIST_CLIENT_ID;
-if (!ANILIST_CLIENT_ID) {
-	throw new Error("VITE_ANILIST_CLIENT_ID is not set");
-}
+// keriix fork: allow saved sessions without developer IDs.
+const ANILIST_CLIENT_ID = import.meta.env.VITE_ANILIST_CLIENT_ID || process.env.BIYORI_ANILIST_CLIENT_ID?.trim() || "";
 
 // short: any web page can open the callback link while this is open
 const LOGIN_WINDOW_MS = 5 * 60 * 1000;

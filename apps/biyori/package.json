@@ -1,10 +1,10 @@
 {
 	"name": "biyori",
-	"version": "1.0.0",
-	"description": "Biyori Anime Tracker",
+	"version": "0.19.3",
+	"description": "Biyori Anime Tracker (unofficial keriix build)",
 	"main": "./out/main/index.js",
 	"author": "Venipa",
-	"homepage": "https://github.com/Venipa/biyori",
+	"homepage": "https://github.com/keriix/Biyori",
 	"scripts": {
 		"typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
 		"generate:routes": "tsr generate",

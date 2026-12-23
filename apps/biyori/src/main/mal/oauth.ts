@@ -8,7 +8,8 @@ import { MalApiError } from "./client";
 const MAL_REDIRECT_URI = "biyori://mal/callback";
 const AUTHORIZE_URL = "https://myanimelist.net/v1/oauth2/authorize";
 const TOKEN_URL = "https://myanimelist.net/v1/oauth2/token";
-const MAL_CLIENT_ID = import.meta.env.VITE_MAL_CLIENT_ID ?? "";
+// keriix fork: permit local configuration without rebuilding.
+const MAL_CLIENT_ID = import.meta.env.VITE_MAL_CLIENT_ID || process.env.BIYORI_MAL_CLIENT_ID?.trim() || "";
 
 const tokenResponseSchema = z.object({
 	access_token: z.string(),

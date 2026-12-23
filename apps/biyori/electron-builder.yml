@@ -50,7 +50,7 @@ nsis:
   createDesktopShortcut: always
   installerIcon: build/icon.ico
   installerHeaderIcon: build/icon.ico
-  deleteAppDataOnUninstall: true
+  deleteAppDataOnUninstall: false
 mac:
   category: public.app-category.entertainment
   icon: build/icon.icns
